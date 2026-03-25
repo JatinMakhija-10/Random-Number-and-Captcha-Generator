@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Quantum Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-1: #041520;
+      --bg-2: #0b2e46;
+      --bg-3: #0f5c63;
+      --panel: rgba(255, 255, 255, 0.93);
+      --panel-soft: rgba(255, 255, 255, 0.78);
+      --ink: #11203f;
+      --muted: #55627f;
+      --accent: #ff7a18;
+      --accent-2: #19a89a;
+      --danger: #c81e3a;
+      --ok: #167a3f;
+      --ring: rgba(17, 140, 160, 0.3);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      font-family: "Sora", sans-serif;
+      color: var(--ink);
+      background: radial-gradient(circle at 12% 15%, #20c6b844 0%, transparent 35%),
+        radial-gradient(circle at 88% 82%, #ff7a1850 0%, transparent 42%),
+        linear-gradient(130deg, var(--bg-1), var(--bg-2) 40%, var(--bg-3));
+      overflow-x: hidden;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      width: 40vmax;
+      height: 40vmax;
+      border-radius: 50%;
+      z-index: -2;
+      filter: blur(70px);
+      opacity: 0.28;
+      pointer-events: none;
+      animation: orbit 14s ease-in-out infinite alternate;
+    }
+
+    body::before {
+      top: -20vmax;
+      left: -12vmax;
+      background: #22c7ad;
+    }
+
+    body::after {
+      right: -18vmax;
+      bottom: -20vmax;
+      background: #ff8a00;
+      animation-duration: 17s;
+    }
+
+    @keyframes orbit {
+      from {
+        transform: translate(0, 0) scale(1);
+      }
+      to {
+        transform: translate(12px, -18px) scale(1.12);
+      }
+    }
+
+    .shell {
+      width: min(1080px, 94vw);
+      margin: 4vh auto;
+      border-radius: 22px;
+      overflow: hidden;
+      background: linear-gradient(160deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(10px);
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      min-height: 720px;
+    }
+
+    .visual {
+      position: relative;
+      isolation: isolate;
+      padding: 30px;
+      display: flex;
+      align-items: flex-end;
+      background: linear-gradient(180deg, #042035 0%, #114e6b 65%, #167a70 100%);
+    }
+
+    .visual video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.35;
+      z-index: -2;
+    }
+
+    .visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(160deg, #022844dd 0%, #0f4f5fb0 55%, #1b856f7a 100%);
+    }
+
+    .visual-content {
+      color: #e9f8ff;
+      animation: rise 700ms ease forwards;
+    }
+
+    .visual-kicker {
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 0.72rem;
+      opacity: 0.78;
+      margin-bottom: 10px;
+    }
+
+    .visual h1 {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: clamp(2rem, 4vw, 2.8rem);
+      line-height: 1.05;
+      margin: 0 0 12px;
+      max-width: 12ch;
+    }
+
+    .visual p {
+      margin: 0;
+      max-width: 36ch;
+      line-height: 1.55;
+      opacity: 0.88;
+    }
+
+    .visual-chip {
+      margin-top: 20px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      font-size: 0.84rem;
+      font-weight: 600;
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(8px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .workspace {
+      background: linear-gradient(180deg, var(--panel) 0%, var(--panel-soft) 100%);
+      padding: 30px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+
+    .brand {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #17306e;
+      letter-spacing: 0.02em;
+    }
+
+    .badge {
+      border-radius: 999px;
+      padding: 8px 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #0f4f5f;
+      background: #d8f4f0;
+      border: 1px solid #89c9c0;
+      transition: 220ms;
+    }
+
+    .badge.offline {
+      color: #7c1530;
+      background: #ffe5eb;
+      border-color: #ef9aad;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .tab {
+      border: 1px solid #c6d4ec;
+      background: #f5f9ff;
+      color: #2d3c67;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 180ms ease;
+    }
+
+    .tab:hover,
+    .tab[aria-selected="true"] {
+      color: #fff;
+      border-color: #285ca1;
+      background: linear-gradient(90deg, #2f68b4, #15948d);
+      box-shadow: 0 8px 20px rgba(32, 96, 169, 0.25);
+    }
+
+    .page {
+      display: none;
+      animation: fadein 230ms ease;
+    }
+
+    .page.active {
+      display: block;
+    }
+
+    @keyframes fadein {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 16px;
+      border: 1px solid #d8e3f4;
+      padding: 18px;
+      box-shadow: 0 18px 40px rgba(40, 71, 120, 0.11);
+    }
+
+    h2 {
+      margin: 0 0 6px;
+      font-family: "Space Grotesk", sans-serif;
+      color: #15275d;
+    }
+
+    .lead {
+      margin: 0 0 16px;
+      color: var(--muted);
+      line-height: 1.45;
+      font-size: 0.95rem;
+    }
+
+    form {
+      display: grid;
+      gap: 10px;
+    }
+
+    input,
+    button {
+      font: inherit;
+    }
+
+    input {
+      border: 1.4px solid #ccd9ef;
+      border-radius: 11px;
+      padding: 11px 12px;
+      outline: none;
+      background: #fbfdff;
+      transition: 180ms;
+    }
+
+    input:focus {
+      border-color: #2f8f97;
+      box-shadow: 0 0 0 4px var(--ring);
+      background: #fff;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    button {
+      border: none;
+      border-radius: 11px;
+      padding: 11px 14px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 180ms;
+    }
+
+    .btn-primary {
+      color: #fff;
+      background: linear-gradient(96deg, #ec7200, #12978a);
+      box-shadow: 0 10px 24px rgba(238, 120, 17, 0.33);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 30px rgba(238, 120, 17, 0.35);
+    }
+
+    .btn-ghost {
+      color: #21416d;
+      border: 1px solid #bfd0ea;
+      background: #f8fbff;
+    }
+
+    .btn-ghost:hover {
+      background: #ecf4ff;
+    }
+
+    .captcha-wrap {
+      border: 1px dashed #b5c7e8;
+      border-radius: 12px;
+      padding: 10px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+      background: #f7fbff;
+    }
+
+    .captcha-token {
+      font-family: "Space Grotesk", sans-serif;
+      font-size: 1.22rem;
+      letter-spacing: 0.2em;
+      min-height: 1.5em;
+      color: #102f66;
+    }
+
+    .meta {
+      font-size: 0.8rem;
+      color: #5e6d8d;
+    }
+
+    .msg {
+      min-height: 1.2em;
+      font-size: 0.92rem;
+    }
+
+    .msg.error {
+      color: var(--danger);
+    }
+
+    .msg.ok {
+      color: var(--ok);
+    }
+
+    .info p {
+      margin: 0 0 10px;
+      color: #32456f;
+      line-height: 1.6;
+    }
+
+    .tiny {
+      margin-top: 12px;
+      font-size: 0.8rem;
+      color: #667492;
+    }
+
+    @media (max-width: 920px) {
+      .shell {
+        grid-template-columns: 1fr;
+        width: min(740px, 94vw);
+      }
+
+      .visual {
+        min-height: 220px;
+      }
+
+      .visual h1 {
+        max-width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell" aria-live="polite">
+    <section class="visual" aria-hidden="true">
+      <video
+        src="https://cdn.pixabay.com/video/2024/01/25/198117-906563994_large.mp4"
+        autoplay
+        muted
+        loop
+        playsinline
+      ></video>
+      <div class="visual-content">
+        <div class="visual-kicker">Quantum Interface</div>
+        <h1>Live entropy for secure CAPTCHAs</h1>
+        <p>Hybrid mode detects hardware automatically and falls back to secure mock generation without breaking your login flow.</p>
+        <div class="visual-chip" id="modeChip">Mode: Checking...</div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <div class="topbar">
+        <div class="brand">Quantum Portal</div>
+        <div class="badge offline" id="bridgeBadge">Bridge Offline</div>
+      </div>
+
+      <nav class="tabs" role="tablist" aria-label="Portal screens">
+        <button class="tab" id="tabSignin" aria-selected="true" data-page="signin" type="button">Sign In</button>
+        <button class="tab" id="tabSignup" aria-selected="false" data-page="signup" type="button">Create Account</button>
+        <button class="tab" id="tabInfo" aria-selected="false" data-page="info" type="button">Project Info</button>
+      </nav>
+
+      <section id="page-signin" class="page active" role="tabpanel" aria-labelledby="tabSignin">
+        <div class="card">
+          <h2>Sign In</h2>
+          <p class="lead">Use your existing account and a fresh captcha token.</p>
+          <form id="signinForm" novalidate>
+            <input id="loginUser" type="text" autocomplete="username" placeholder="Username" required />
+            <input id="loginPass" type="password" autocomplete="current-password" placeholder="Password" required />
+
+            <div class="captcha-wrap">
+              <div>
+                <div class="captcha-token" id="signinCaptcha">------</div>
+                <div class="meta" id="signinStatus">Request a captcha to continue.</div>
+              </div>
+              <button id="refreshSignin" type="button" class="btn-ghost">Refresh</button>
+            </div>
+
+            <input id="signinCaptchaInput" type="text" placeholder="Enter captcha" required />
+            <div class="btn-row">
+              <button class="btn-primary" type="submit">Login</button>
+              <button class="btn-ghost" id="gotoSignup" type="button">Create Account</button>
+            </div>
+            <div id="signinMsg" class="msg" aria-live="polite"></div>
+          </form>
+          <div class="tiny">Account data is stored locally for demo use only.</div>
+        </div>
+      </section>
+
+      <section id="page-signup" class="page" role="tabpanel" aria-labelledby="tabSignup">
+        <div class="card">
+          <h2>Create Account</h2>
+          <p class="lead">Register once, then sign in with a captcha challenge.</p>
+          <form id="signupForm" novalidate>
+            <input id="suUser" type="text" autocomplete="username" placeholder="Choose username" required />
+            <input id="suEmail" type="email" autocomplete="email" placeholder="Email" required />
+            <input id="suDob" type="date" aria-label="Date of birth" />
+            <input id="suPass" type="password" autocomplete="new-password" placeholder="Password" required />
+            <input id="suPass2" type="password" autocomplete="new-password" placeholder="Confirm password" required />
+            <div id="passHint" class="msg"></div>
+
+            <div class="captcha-wrap">
+              <div>
+                <div class="captcha-token" id="signupCaptcha">------</div>
+                <div class="meta" id="signupStatus">Request a captcha to continue.</div>
+              </div>
+              <button id="refreshSignup" type="button" class="btn-ghost">Refresh</button>
+            </div>
+
+            <input id="signupCaptchaInput" type="text" placeholder="Enter captcha" required />
+            <div class="btn-row">
+              <button class="btn-primary" type="submit">Create Account</button>
+              <button class="btn-ghost" id="backSignin" type="button">Back</button>
+            </div>
+            <div id="signupMsg" class="msg" aria-live="polite"></div>
+          </form>
+        </div>
+      </section>
+
+      <section id="page-info" class="page" role="tabpanel" aria-labelledby="tabInfo">
+        <div class="card info">
+          <h2>Quantum Projects</h2>
+          <p><strong>Quantum Random CAPTCHA Generator:</strong> Captcha requests are triggered through an API endpoint and fulfilled via live socket events, using hardware entropy when available and secure mock entropy otherwise.</p>
+          <p><strong>Quantum Music Generator:</strong> Captcha symbols are mapped to tonal steps and short envelopes in the browser, producing a brief sonic fingerprint for each generated token.</p>
+          <p>This setup keeps the interface responsive while preserving a real-time backend bridge for events.</p>
+          <div class="btn-row">
+            <button id="readMoreBtn" class="btn-primary" type="button">Read More</button>
+            <button id="clearDataBtn" class="btn-ghost" type="button">Clear Demo Data</button>
+          </div>
+          <div id="infoMsg" class="msg"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const STORAGE_KEY = "qp_demo_account";
+
+    const pages = {
+      signin: document.getElementById("page-signin"),
+      signup: document.getElementById("page-signup"),
+      info: document.getElementById("page-info")
+    };
+
+    const tabs = Array.from(document.querySelectorAll(".tab"));
+
+    const signinCaptcha = document.getElementById("signinCaptcha");
+    const signupCaptcha = document.getElementById("signupCaptcha");
+    const signinStatus = document.getElementById("signinStatus");
+    const signupStatus = document.getElementById("signupStatus");
+    const bridgeBadge = document.getElementById("bridgeBadge");
+    const modeChip = document.getElementById("modeChip");
+
+    const signinMsg = document.getElementById("signinMsg");
+    const signupMsg = document.getElementById("signupMsg");
+    const infoMsg = document.getElementById("infoMsg");
+    const passHint = document.getElementById("passHint");
+
+    let currentCaptcha = "";
+
+    function setMsg(el, text, kind) {
+      el.textContent = text || "";
+      el.className = "msg" + (kind ? " " + kind : "");
+    }
+
+    function saveAccount(account) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(account));
+    }
+
+    function readAccount() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY));
+      } catch (error) {
+        return null;
+      }
+    }
+
+    function clearAccount() {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    function activatePage(pageKey) {
+      Object.entries(pages).forEach(([key, node]) => {
+        node.classList.toggle("active", key === pageKey);
+      });
+      tabs.forEach((tab) => {
+        tab.setAttribute("aria-selected", tab.dataset.page === pageKey ? "true" : "false");
+      });
+    }
+
+    function setBridgeState(connected, mode) {
+      bridgeBadge.textContent = connected ? "Bridge Online" : "Bridge Offline";
+      bridgeBadge.classList.toggle("offline", !connected);
+      modeChip.textContent = "Mode: " + (mode === "hardware" ? "Hardware" : "Mock");
+    }
+
+    async function requestCaptcha(statusEl, msgEl) {
+      statusEl.textContent = "Generating token...";
+      setMsg(msgEl, "", "");
+
+      try {
+        const response = await fetch("/api/captcha", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          }
+        });
+
+        if (!response.ok) {
+          const body = await response.json().catch(() => ({}));
+          throw new Error(body.message || "Captcha request failed.");
+        }
+      } catch (error) {
+        statusEl.textContent = "Failed to request token.";
+        setMsg(msgEl, error.message, "error");
+      }
+    }
+
+    function hydrateFromStorage() {
+      const account = readAccount();
+      if (account && account.username) {
+        document.getElementById("loginUser").value = account.username;
+      }
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => activatePage(tab.dataset.page));
+    });
+
+    document.getElementById("gotoSignup").addEventListener("click", () => activatePage("signup"));
+    document.getElementById("backSignin").addEventListener("click", () => activatePage("signin"));
+
+    document.getElementById("readMoreBtn").addEventListener("click", () => {
+      window.open("https://ishanvaidya01.github.io/Physics-Quantum-Project/", "_blank");
+    });
+
+    document.getElementById("clearDataBtn").addEventListener("click", () => {
+      clearAccount();
+      setMsg(infoMsg, "Local demo account removed.", "ok");
+    });
+
+    document.getElementById("refreshSignin").addEventListener("click", () => {
+      requestCaptcha(signinStatus, signinMsg);
+    });
+
+    document.getElementById("refreshSignup").addEventListener("click", () => {
+      requestCaptcha(signupStatus, signupMsg);
+    });
+
+    const suPass = document.getElementById("suPass");
+    const suPass2 = document.getElementById("suPass2");
+
+    function updatePasswordHint() {
+      if (!suPass.value && !suPass2.value) {
+        setMsg(passHint, "", "");
+        return;
+      }
+
+      if (suPass.value === suPass2.value) {
+        setMsg(passHint, "Passwords match.", "ok");
+      } else {
+        setMsg(passHint, "Passwords do not match.", "error");
+      }
+    }
+
+    suPass.addEventListener("input", updatePasswordHint);
+    suPass2.addEventListener("input", updatePasswordHint);
+
+    document.getElementById("signupForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const username = document.getElementById("suUser").value.trim();
+      const email = document.getElementById("suEmail").value.trim();
+      const dob = document.getElementById("suDob").value;
+      const password = suPass.value;
+      const confirm = suPass2.value;
+      const enteredCaptcha = document.getElementById("signupCaptchaInput").value.trim();
+
+      if (!username || !email || !password || !confirm) {
+        setMsg(signupMsg, "Please fill all required fields.", "error");
+        return;
+      }
+
+      if (password.length < 6) {
+        setMsg(signupMsg, "Use a password with at least 6 characters.", "error");
+        return;
+      }
+
+      if (password !== confirm) {
+        setMsg(signupMsg, "Passwords do not match.", "error");
+        return;
+      }
+
+      if (!currentCaptcha) {
+        setMsg(signupMsg, "Generate a captcha first.", "error");
+        return;
+      }
+
+      if (enteredCaptcha !== currentCaptcha) {
+        setMsg(signupMsg, "Incorrect captcha.", "error");
+        return;
+      }
+
+      saveAccount({ username, email, dob, password, createdAt: Date.now() });
+      document.getElementById("loginUser").value = username;
+      document.getElementById("loginPass").value = "";
+      document.getElementById("signupCaptchaInput").value = "";
+      setMsg(signupMsg, "Account created. You can sign in now.", "ok");
+      activatePage("signin");
+    });
+
+    document.getElementById("signinForm").addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+      const enteredCaptcha = document.getElementById("signinCaptchaInput").value.trim();
+
+      const account = readAccount();
+      if (!account) {
+        setMsg(signinMsg, "No account found. Create one first.", "error");
+        activatePage("signup");
+        return;
+      }
+
+      if (!currentCaptcha) {
+        setMsg(signinMsg, "Generate a captcha first.", "error");
+        return;
+      }
+
+      if (enteredCaptcha !== currentCaptcha) {
+        setMsg(signinMsg, "Incorrect captcha.", "error");
+        return;
+      }
+
+      if (account.username !== username || account.password !== password) {
+        setMsg(signinMsg, "Invalid username or password.", "error");
+        return;
+      }
+
+      setMsg(signinMsg, "Access granted.", "ok");
+      activatePage("info");
+    });
+
+    const socket = io();
+
+    socket.on("connect", () => {
+      setBridgeState(true, "unknown");
+      signinStatus.textContent = "Connected. Request a captcha when ready.";
+      signupStatus.textContent = "Connected. Request a captcha when ready.";
+    });
+
+    socket.on("disconnect", () => {
+      setBridgeState(false, "mock");
+      signinStatus.textContent = "Disconnected from bridge.";
+      signupStatus.textContent = "Disconnected from bridge.";
+    });
+
+    socket.on("bridge:status", (payload) => {
+      const connected = Boolean(payload && payload.connected);
+      const mode = payload && payload.mode ? payload.mode : "mock";
+      setBridgeState(connected, mode);
+    });
+
+    socket.on("captcha:pending", () => {
+      signinStatus.textContent = "Generating token...";
+      signupStatus.textContent = "Generating token...";
+    });
+
+    socket.on("captcha:update", (payload) => {
+      if (!payload || !payload.value) {
+        return;
+      }
+
+      currentCaptcha = String(payload.value).trim();
+      signinCaptcha.textContent = currentCaptcha;
+      signupCaptcha.textContent = currentCaptcha;
+      signinStatus.textContent = "New token received.";
+      signupStatus.textContent = "New token received.";
+
+      window.dispatchEvent(new CustomEvent("qp:captcha", { detail: { value: currentCaptcha } }));
+    });
+
+    socket.on("captcha:error", (payload) => {
+      const message = payload && payload.message ? payload.message : "Captcha generation failed.";
+      signinStatus.textContent = "Generation failed.";
+      signupStatus.textContent = "Generation failed.";
+      setMsg(signinMsg, message, "error");
+      setMsg(signupMsg, message, "error");
+    });
+
+    hydrateFromStorage();
+    activatePage("signin");
+  </script>
+  <script src="/music_embed.js"></script>
+</body>
+</html>
